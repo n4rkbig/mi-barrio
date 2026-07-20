@@ -1,0 +1,23 @@
+# Dependencias
+node_modules/
+backend/node_modules/
+
+# Variables de entorno (contienen secretos: JWT_SECRET, MONGO_URI, etc.)
+backend/.env
+*.env
+!.env.example
+!backend/.env.example
+
+# Archivos subidos por usuarios (imágenes de reportes/posts)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

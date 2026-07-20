@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es-BO">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mi Barrio — Red de Gestión y Solidaridad Ciudadana</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ===================== NAVBAR ===================== -->
+<nav class="navbar" id="navbar">
+  <div class="navbar-brand">
+    <span class="brand-icon">🏔️</span>
+    <div class="brand-text">
+      <strong>Mi Barrio</strong>
+      <small>Red de Gestión y Solidaridad Ciudadana</small>
+    </div>
+  </div>
+  <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">☰</button>
+  <div class="navbar-links" id="navLinks">
+    <a href="#" data-view="home" class="nav-link active">Inicio</a>
+    <a href="#" data-view="reportes" class="nav-link">Reportes</a>
+    <a href="#" data-view="riesgo" class="nav-link">Vidas en Riesgo</a>
+    <a href="#" data-view="feed" class="nav-link">Explorar</a>
+    <a href="#" data-view="transparencia" class="nav-link">Transparencia</a>
+    <a href="#" data-view="sugerencias" class="nav-link">Sugerencias</a>
+    <a href="#" data-view="admin" class="nav-link admin-only hidden">Backoffice</a>
+  </div>
+  <div class="navbar-auth" id="navbarAuth"></div>
+</nav>
+
+<!-- ===================== HOME ===================== -->
+<section class="view active" id="view-home">
+  <header class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1>Mi Barrio</h1>
+      <p class="hero-subtitle">Reciprocidad ciudadana para una La Paz más segura, ordenada y solidaria.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" data-goto="reportes">Ver reportes de la ciudad</button>
+        <button class="btn btn-outline" data-goto="riesgo">Vidas en Riesgo</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <h2 class="section-title">Resultados de Gestión</h2>
+    <div class="carousel" id="carouselResultados">
+      <div class="carousel-track" id="carouselTrack"></div>
+      <button class="carousel-btn prev" id="carouselPrev">‹</button>
+      <button class="carousel-btn next" id="carouselNext">›</button>
+    </div>
+  </section>
+
+  <section class="section quick-access">
+    <h2 class="section-title">Accesos Rápidos</h2>
+    <div class="quick-grid">
+      <div class="quick-card glass" data-goto="reportes">
+        <span class="quick-icon">🛠️</span>
+        <h3>Reportes</h3>
+        <p>Imperfecciones de la ciudad: baches, alumbrado, alcantarillado y más.</p>
+      </div>
+      <div class="quick-card glass" data-goto="riesgo">
+        <span class="quick-icon">🆘</span>
+        <h3>Vidas en Riesgo</h3>
+        <p>Mascotas y personas perdidas o desorientadas cerca de ti.</p>
+      </div>
+      <div class="quick-card glass" data-goto="feed">
+        <span class="quick-icon">📣</span>
+        <h3>Explorar</h3>
+        <p>Sigue publicaciones comunitarias sobre mascotas y personas.</p>
+      </div>
+      <div class="quick-card glass" data-goto="transparencia">
+        <span class="quick-icon">📊</span>
+        <h3>Transparencia</h3>
+        <p>Audita la gestión municipal y descarga reportes en PDF.</p>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- ===================== REPORTES (imperfecciones de la ciudad) ===================== -->
+<section class="view" id="view-reportes">
+  <div class="view-header">
+    <h2>Reportes de la Ciudad</h2>
+    <button class="btn btn-primary" id="btnNuevoReporte">+ Nuevo Reporte</button>
+  </div>
+  <div class="map-wrapper">
+    <div id="mapReportes"></div>
+    <div class="map-legend glass">
+      <h4>Leyenda</h4>
+      <div class="legend-item"><span class="dot rojo"></span> No resuelto</div>
+      <div class="legend-item"><span class="dot verde"></span> Resuelto</div>
+    </div>
+  </div>
+</section>
+
+<!-- Modal: nuevo reporte de infraestructura -->
+<div class="modal-overlay" id="modalNuevoReporte">
+  <div class="modal glass">
+    <button class="modal-close" data-close-modal="modalNuevoReporte">✕</button>
+    <h3>Reportar Imperfección de la Ciudad</h3>
+    <form id="formNuevoReporte" class="form">
+      <input type="hidden" name="tipo" value="infraestructura" />
+      <label>Categoría
+        <select name="categoria" required>
+          <option value="Bacheo">Bacheo</option>
+          <option value="Alumbrado">Alumbrado</option>
+          <option value="Alcantarillado">Alcantarillado</option>
+          <option value="Señalización">Señalización</option>
+          <option value="Basura acumulada">Basura acumulada</option>
+          <option value="Áreas verdes">Áreas verdes</option>
+          <option value="Agua potable">Agua potable</option>
+          <option value="Caminos rurales">Caminos rurales</option>
+          <option value="Otro">Otro</option>
+        </select>
+      </label>
+      <label>Título <input type="text" name="titulo" required /></label>
+      <label>Descripción <textarea name="descripcion" rows="3"></textarea></label>
+      <label>Macrodistrito
+        <select name="macrodistrito" required>
+          <option>Centro</option><option>Cotahuma</option><option>Max Paredes</option>
+          <option>Periférica</option><option>San Antonio</option><option>Sur</option>
+          <option>Mallasa</option><option>Hampaturi</option><option>Zongo</option>
+        </select>
+      </label>
+      <div class="form-row">
+        <label>Latitud <input type="number" step="any" name="lat" required /></label>
+        <label>Longitud <input type="number" step="any" name="lng" required /></label>
+      </div>
+      <p class="hint">Tip: haz clic en el mapa antes de abrir este formulario para autocompletar coordenadas, o ajústalas manualmente.</p>
+      <label>Foto de la imperfección <input type="file" name="imagen_antes" accept="image/*" /></label>
+      <button type="submit" class="btn btn-primary">Publicar Reporte</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: antes y después (solo Reportes, casos resueltos) -->
+<div class="modal-overlay" id="modalAntesDespues">
+  <div class="modal glass modal-wide">
+    <button class="modal-close" data-close-modal="modalAntesDespues">✕</button>
+    <h3 id="antesDespuesTitulo">Comparativa Antes / Después</h3>
+    <div class="antes-despues-slider" id="antesDespuesSlider">
+      <div class="ad-panel ad-antes">
+        <span class="ad-label">Antes</span>
+        <img id="imgAntes" src="" alt="Antes" />
+      </div>
+      <div class="ad-panel ad-despues">
+        <span class="ad-label">Después</span>
+        <img id="imgDespues" src="" alt="Después" />
+      </div>
+    </div>
+    <input type="range" id="adRangeSlider" min="0" max="100" value="50" />
+  </div>
+</div>
+
+<!-- Modal: cerrar caso (admin, usado en Reportes y Vidas en Riesgo) -->
+<div class="modal-overlay" id="modalCerrarCaso">
+  <div class="modal glass">
+    <button class="modal-close" data-close-modal="modalCerrarCaso">✕</button>
+    <h3>Cerrar Caso</h3>
+    <form id="formCerrarCaso" class="form">
+      <input type="hidden" name="report_id" />
+      <p id="cerrarCasoInfo"></p>
+      <label id="labelFotoCierre">Foto de respaldo de la solución (obligatoria)
+        <input type="file" name="imagen_despues" accept="image/*" required />
+      </label>
+      <button type="submit" class="btn btn-primary">Confirmar Cierre de Caso</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== VIDAS EN RIESGO (mascotas y personas) ===================== -->
+<section class="view" id="view-riesgo">
+  <div class="view-header">
+    <h2>Vidas en Riesgo</h2>
+    <button class="btn btn-primary" id="btnNuevaVida">+ Reportar Mascota o Persona</button>
+  </div>
+  <div class="map-wrapper">
+    <div id="mapRiesgo"></div>
+    <div class="map-legend glass">
+      <h4>Leyenda</h4>
+      <div class="legend-item"><span class="dot rojo"></span> Mascota / persona en riesgo</div>
+      <div class="legend-item"><span class="dot azul"></span> Mascota / persona ayudada</div>
+    </div>
+  </div>
+</section>
+
+<!-- Modal: nuevo reporte de vida en riesgo -->
+<div class="modal-overlay" id="modalNuevaVida">
+  <div class="modal glass">
+    <button class="modal-close" data-close-modal="modalNuevaVida">✕</button>
+    <h3>Reportar Mascota o Persona en Riesgo</h3>
+    <form id="formNuevaVida" class="form">
+      <input type="hidden" name="tipo" value="emergencia" />
+      <label>Categoría
+        <select name="categoria" required>
+          <option value="Mascota perdida">Mascota perdida</option>
+          <option value="Persona perdida">Persona perdida</option>
+          <option value="Persona desorientada">Persona desorientada</option>
+        </select>
+      </label>
+      <label>Título <input type="text" name="titulo" placeholder="Ej: Perrito café asustado en Plaza Murillo" required /></label>
+      <label>Descripción <textarea name="descripcion" rows="3" placeholder="Señas particulares, última vez visto, contacto..."></textarea></label>
+      <label>Macrodistrito
+        <select name="macrodistrito" required>
+          <option>Centro</option><option>Cotahuma</option><option>Max Paredes</option>
+          <option>Periférica</option><option>San Antonio</option><option>Sur</option>
+          <option>Mallasa</option><option>Hampaturi</option><option>Zongo</option>
+        </select>
+      </label>
+      <div class="form-row">
+        <label>Latitud <input type="number" step="any" name="lat" required /></label>
+        <label>Longitud <input type="number" step="any" name="lng" required /></label>
+      </div>
+      <p class="hint">Tip: haz clic en el mapa para marcar la zona exacta donde se perdió o fue visto por última vez.</p>
+      <label>Foto de referencia <input type="file" name="imagen_antes" accept="image/*" /></label>
+      <button type="submit" class="btn btn-primary">Publicar Alerta</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== FEED SOCIAL ===================== -->
+<section class="view" id="view-feed">
+  <div class="view-header">
+    <h2>Explorar</h2>
+    <button class="btn btn-primary" id="btnNuevoPost">+ Publicar</button>
+  </div>
+  <div class="feed-container" id="feedContainer"></div>
+</section>
+
+<div class="modal-overlay" id="modalNuevoPost">
+  <div class="modal glass">
+    <button class="modal-close" data-close-modal="modalNuevoPost">✕</button>
+    <h3>Nueva Publicación Comunitaria</h3>
+    <form id="formNuevoPost" class="form">
+      <label>Categoría
+        <select name="categoria">
+          <option value="mascota">Mascota perdida / encontrada</option>
+          <option value="persona">Persona perdida / encontrada</option>
+          <option value="general">Aviso comunitario general</option>
+        </select>
+      </label>
+      <label>Macrodistrito
+        <select name="macrodistrito">
+          <option>Centro</option><option>Cotahuma</option><option>Max Paredes</option>
+          <option>Periférica</option><option>San Antonio</option><option>Sur</option>
+          <option>Mallasa</option><option>Hampaturi</option><option>Zongo</option>
+        </select>
+      </label>
+      <label>¿Qué está pasando? <textarea name="contenido" rows="3" required></textarea></label>
+      <label>Foto <input type="file" name="imagen" accept="image/*" /></label>
+      <button type="submit" class="btn btn-primary">Publicar</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== TRANSPARENCIA ===================== -->
+<section class="view" id="view-transparencia">
+  <div class="view-header">
+    <h2>Transparencia Pública</h2>
+  </div>
+  <div class="filters glass">
+    <input type="text" id="filtroBusqueda" placeholder="Buscar por título, categoría o macrodistrito..." />
+    <select id="filtroMacrodistrito">
+      <option value="">Todos los macrodistritos</option>
+      <option>Centro</option><option>Cotahuma</option><option>Max Paredes</option>
+      <option>Periférica</option><option>San Antonio</option><option>Sur</option>
+      <option>Mallasa</option><option>Hampaturi</option><option>Zongo</option>
+    </select>
+    <select id="filtroEstado">
+      <option value="">Todos los estados</option>
+      <option value="naranja">Pendiente</option>
+      <option value="verde">Reparado</option>
+      <option value="rojo">Emergencia activa</option>
+      <option value="azul">Emergencia resuelta</option>
+    </select>
+    <button class="btn btn-outline" id="btnDescargarPdfPublico">Descargar PDF</button>
+  </div>
+  <div class="table-wrapper glass">
+    <table id="tablaTransparencia">
+      <thead>
+        <tr><th>Título</th><th>Categoría</th><th>Macrodistrito</th><th>Estado</th><th>Votos</th><th>Reportado</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== SUGERENCIAS ===================== -->
+<section class="view" id="view-sugerencias">
+  <div class="view-header"><h2>Buzón de Sugerencias y Mejoras Urbanas</h2></div>
+  <div class="suggestions-layout">
+    <form id="formSugerencia" class="form glass">
+      <label>Título <input type="text" name="titulo" required /></label>
+      <label>Macrodistrito
+        <select name="macrodistrito">
+          <option>Centro</option><option>Cotahuma</option><option>Max Paredes</option>
+          <option>Periférica</option><option>San Antonio</option><option>Sur</option>
+          <option>Mallasa</option><option>Hampaturi</option><option>Zongo</option>
+        </select>
+      </label>
+      <label>Propuesta o comentario <textarea name="contenido" rows="4" required></textarea></label>
+      <button type="submit" class="btn btn-primary">Enviar Sugerencia</button>
+    </form>
+    <div id="misSugerencias" class="my-suggestions"></div>
+  </div>
+</section>
+
+<!-- ===================== ADMIN / BACKOFFICE ===================== -->
+<section class="view" id="view-admin">
+  <div class="view-header"><h2>Backoffice Municipal</h2></div>
+  <div class="admin-tabs">
+    <button class="admin-tab active" data-admin-tab="dashboard">Dashboard</button>
+    <button class="admin-tab" data-admin-tab="usuarios">Usuarios</button>
+    <button class="admin-tab" data-admin-tab="sugerencias">Sugerencias</button>
+    <button class="admin-tab" data-admin-tab="reportes">Reportes PDF</button>
+  </div>
+
+  <div class="admin-panel active" id="admin-dashboard">
+    <div class="dashboard-grid">
+      <div class="chart-card glass"><h4>Eficiencia Municipal (Naranja vs. Verde)</h4><canvas id="chartEficiencia"></canvas></div>
+      <div class="chart-card glass"><h4>Solidaridad Comunitaria (Rojo vs. Azul)</h4><canvas id="chartSolidaridad"></canvas></div>
+      <div class="chart-card glass"><h4>Top Macrodistritos</h4><canvas id="chartMacrodistritos"></canvas></div>
+      <div class="chart-card glass wide"><h4>Reportes por Día</h4><canvas id="chartPorDia"></canvas></div>
+    </div>
+  </div>
+
+  <div class="admin-panel" id="admin-usuarios">
+    <div class="admin-toolbar">
+      <button class="btn btn-primary" id="btnNuevoUsuario">+ Nuevo Usuario</button>
+    </div>
+    <div class="table-wrapper glass">
+      <table id="tablaUsuarios">
+        <thead><tr><th>Nombre</th><th>CI</th><th>Correo</th><th>Rol</th><th>Macrodistrito</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="admin-panel" id="admin-sugerencias">
+    <div class="table-wrapper glass">
+      <table id="tablaSugerenciasAdmin">
+        <thead><tr><th>Título</th><th>Autor</th><th>Macrodistrito</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="admin-panel" id="admin-reportes">
+    <div class="pdf-options glass">
+      <p>Genera un reporte ejecutivo con el rendimiento de cuadrillas, pines verdes logrados y reportes críticos pendientes.</p>
+      <div class="pdf-buttons">
+        <button class="btn btn-outline" data-periodo="dia">Reporte del Día</button>
+        <button class="btn btn-outline" data-periodo="semana">Reporte de la Semana</button>
+        <button class="btn btn-outline" data-periodo="mes">Reporte del Mes</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Modal: usuario admin -->
+<div class="modal-overlay" id="modalUsuario">
+  <div class="modal glass">
+    <button class="modal-close" data-close-modal="modalUsuario">✕</button>
+    <h3 id="modalUsuarioTitulo">Nuevo Usuario</h3>
+    <form id="formUsuario" class="form">
+      <input type="hidden" name="id" />
+      <label>Nombre <input type="text" name="nombre" required /></label>
+      <label>CI <input type="text" name="ci" /></label>
+      <label>Correo <input type="email" name="email" required /></label>
+      <label>Contraseña <input type="password" name="password" placeholder="Dejar vacío para no cambiar" /></label>
+      <label>Rol
+        <select name="role"><option value="vecino">Vecino</option><option value="admin">Administrador</option></select>
+      </label>
+      <label>Macrodistrito
+        <select name="macrodistrito">
+          <option value="">—</option>
+          <option>Centro</option><option>Cotahuma</option><option>Max Paredes</option>
+          <option>Periférica</option><option>San Antonio</option><option>Sur</option>
+          <option>Mallasa</option><option>Hampaturi</option><option>Zongo</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn-primary">Guardar</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== AUTH MODAL ===================== -->
+<div class="modal-overlay" id="modalAuth">
+  <div class="modal glass">
+    <button class="modal-close" data-close-modal="modalAuth">✕</button>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth-tab="login">Iniciar Sesión</button>
+      <button class="auth-tab" data-auth-tab="register">Registrarme</button>
+    </div>
+    <form id="formLogin" class="form auth-form active">
+      <label>Correo <input type="email" name="email" required /></label>
+      <label>Contraseña <input type="password" name="password" required /></label>
+      <button type="submit" class="btn btn-primary">Ingresar</button>
+      <p class="hint">Vecino de prueba: maria.quispe@vecino.lapaz.bo / vecino123<br/>Admin de prueba: admin@alcaldia.lapaz.bo / admin123</p>
+    </form>
+    <form id="formRegister" class="form auth-form">
+      <label>Nombre completo <input type="text" name="nombre" required /></label>
+      <label>Cédula de Identidad <input type="text" name="ci" /></label>
+      <label>Correo <input type="email" name="email" required /></label>
+      <label>Contraseña <input type="password" name="password" required minlength="6" /></label>
+      <label>Macrodistrito
+        <select name="macrodistrito">
+          <option>Centro</option><option>Cotahuma</option><option>Max Paredes</option>
+          <option>Periférica</option><option>San Antonio</option><option>Sur</option>
+          <option>Mallasa</option><option>Hampaturi</option><option>Zongo</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn-primary">Crear cuenta de vecino</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/mapcore.js"></script>
+<script src="js/reportes.js"></script>
+<script src="js/riesgo.js"></script>
+<script src="js/feed.js"></script>
+<script src="js/transparencia.js"></script>
+<script src="js/sugerencias.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
